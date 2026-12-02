@@ -1,0 +1,26 @@
+{
+  "name": "ffv-stack",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Agent skills instaláveis globalmente com npx skills",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FFV47/ffv-stack"
+  },
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "check": "node scripts/check-skills.mjs",
+    "list": "DISABLE_TELEMETRY=1 npx -y skills@latest add . --list",
+    "hooks": "git config core.hooksPath .githooks",
+    "github:apply": "scripts/apply-github-settings.sh"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "yaml": "^2.9.1"
+  }
+}

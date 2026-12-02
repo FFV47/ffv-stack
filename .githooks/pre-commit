@@ -1,0 +1,20 @@
+#!/bin/sh
+# Bloqueia commits direto em main e em branches fora da Conventional Branch.
+# Ativação (uma vez por clone): npm run hooks
+
+repo=$(git rev-parse --show-toplevel) || exit 1
+
+# HEAD destacado (rebase, bisect): não há branch para checar.
+branch=$(git symbolic-ref --quiet --short HEAD) || exit 0
+
+if [ "$branch" = "main" ]; then
+  # Exceção: o commit raiz de um repo novo ainda não tem onde abrir PR.
+  if git rev-parse --quiet --verify HEAD >/dev/null; then
+    echo "Commit direto em main não é permitido. main só muda por pull request." >&2
+    echo "Crie uma branch, por exemplo: git switch -c feature/<descricao>" >&2
+    exit 1
+  fi
+  exit 0
+fi
+
+exec "$repo/scripts/check-branch-name.sh" "$branch"

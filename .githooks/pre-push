@@ -1,0 +1,32 @@
+#!/bin/sh
+# Recusa push que atualize main ou que crie/atualize branch fora da
+# Conventional Branch. O git passa uma linha por ref no stdin:
+#   <ref local> <sha local> <ref remota> <sha remota>
+# Ativação (uma vez por clone): npm run hooks
+
+repo=$(git rev-parse --show-toplevel) || exit 1
+zero=0000000000000000000000000000000000000000
+status=0
+
+while read -r _local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/*) branch=${remote_ref#refs/heads/} ;;
+    *) continue ;; # tags e outras refs
+  esac
+
+  # Remoção de branch remota: nada a validar.
+  [ "$local_sha" = "$zero" ] && continue
+
+  if [ "$branch" = "main" ]; then
+    # Exceção: o primeiro push cria main no remoto.
+    if [ "$remote_sha" != "$zero" ]; then
+      echo "Push para main não é permitido. main só muda por pull request." >&2
+      status=1
+    fi
+    continue
+  fi
+
+  "$repo/scripts/check-branch-name.sh" "$branch" || status=1
+done
+
+exit $status

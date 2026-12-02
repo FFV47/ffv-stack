@@ -1,0 +1,12 @@
+#!/bin/sh
+# Valida a mensagem de commit contra Conventional Commits 1.0.0 via commitlint.
+# Ativação (uma vez por clone): npm run hooks
+
+repo=$(git rev-parse --show-toplevel) || exit 1
+
+if [ ! -x "$repo/node_modules/.bin/commitlint" ]; then
+  echo "commitlint não encontrado. Rode 'npm install' na raiz do repo." >&2
+  exit 1
+fi
+
+exec "$repo/node_modules/.bin/commitlint" --edit "$1"
