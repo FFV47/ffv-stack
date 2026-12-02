@@ -36,6 +36,8 @@ Onde cada regra é aplicada:
 | --- | --- | --- |
 | Hooks locais (`npm run hooks`, uma vez por clone) | commit em `main`, nome da branch, mensagem de commit, push para `main` | `.githooks/` |
 | CI no PR | nome da branch, mensagens de commit, título do PR | `.github/workflows/conventions.yml` |
-| Rulesets do GitHub | PR obrigatório para `main`, só squash, checks verdes, nome da branch | `.github/rulesets/`, aplicados por `npm run github:apply` |
+| Rulesets do GitHub | PR obrigatório para `main`, só squash, checks verdes | `.github/rulesets/`, aplicados por `npm run github:apply` |
 
-A expressão de nome de branch vive só em `scripts/check-branch-name.sh` e em `.github/rulesets/conventional-branch.json`. Se mudar uma, mude a outra.
+O GitHub não recusa push de branch com nome fora do padrão: a regra de ruleset para isso (`branch_name_pattern`) só existe no GitHub Enterprise Cloud. Uma branch assim pode chegar ao remoto, mas o PR dela não entra em `main`, porque o check "Branch name" é obrigatório.
+
+A expressão de nome de branch vive só em `scripts/check-branch-name.sh`.
