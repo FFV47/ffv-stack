@@ -4,7 +4,7 @@
 
 As skills abaixo foram copiadas de <https://github.com/mattpocock/skills>, commit `fe3b143d813e0d9f0b22531e4e4c5f239745d643` (2026-11-30). Alterações:
 
-- `metadata.internal: true` no frontmatter das skills em `skills/drafts/`.
+- Skills `implement-spec`, `to-questionnaire`, `wait-what` e todas as de `skills/in-progress/` removidas.
 - Arquivos `agents/openai.yaml` removidos.
 - `ask-matt` renomeada para `ask-about-skill-stack`, e `setup-matt-pocock-skills` para `setup-ffv-stack`, com as referências nas outras skills.
 
@@ -12,7 +12,6 @@ As skills abaixo foram copiadas de <https://github.com/mattpocock/skills>, commi
 | --- | --- |
 | `skills/engineering/*` | `skills/software-engineering/*` |
 | `skills/productivity/*` | `skills/general/*` |
-| `skills/in-progress/*` | `skills/drafts/*` |
 
 Licença original:
 
