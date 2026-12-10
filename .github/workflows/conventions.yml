@@ -29,19 +29,16 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm ci
-
       - name: Check commit messages
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: npx --no -- commitlint --from "$BASE_SHA" --to "$HEAD_SHA" --verbose
+        run: |
+          status=0
+          for sha in $(git rev-list --reverse "$BASE_SHA..$HEAD_SHA"); do
+            git log -1 --format=%B "$sha" | sh scripts/check-commit-message.sh - || status=1
+          done
+          exit $status
 
   # O squash merge usa o título do PR como mensagem do commit em main.
   pr-title:
@@ -51,15 +48,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm ci
-
       - name: Check PR title
         env:
           TITLE: ${{ github.event.pull_request.title }}
-        run: printf '%s\n' "$TITLE" | npx --no -- commitlint --verbose
+        run: printf '%s\n' "$TITLE" | sh scripts/check-commit-message.sh -
