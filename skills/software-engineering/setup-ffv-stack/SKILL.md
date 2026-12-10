@@ -1,16 +1,17 @@
 ---
 name: setup-ffv-stack
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
+description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, domain doc layout, and optionally branch and commit conventions. Run once before first use of the other engineering skills."
 disable-model-invocation: true
 ---
 
-# Setup Matt Pocock's Skills
+# Setup FFV Skills
 
 Scaffold the per-repo configuration that the engineering skills assume:
 
 - **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+- **Branch and commit conventions** (optional): Conventional Branch names, Conventional Commits messages and PR titles, and a default branch that only changes through squash-merged PRs, enforced by git hooks, CI checks, and GitHub rulesets
 
 This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
 
@@ -27,13 +28,14 @@ Look at the current repo to understand its starting state. Read whatever exists;
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
 - Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
+- Branch and commit conventions: the default branch (`gh repo view --json defaultBranchRef`, or `git symbolic-ref refs/remotes/origin/HEAD`); an existing commit message check (commitlint, commitizen, gitlint config) or branch name check; `.github/workflows/`; a hooks manager (`git config core.hooksPath`, `.husky/`, `lefthook.yml`, `.pre-commit-config.yaml`).
 - Monorepo signals: a `pnpm-workspace.yaml`, a `workspaces` field in `package.json`, or a populated `packages/*` with its own `src/`. These are present only in a genuinely large multi-package repo; their absence means single-context, which is almost every repo.
 
 ### 2. Present findings and ask
 
 Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
 
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo).
+Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's no monorepo, Section D when the repo already enforces both conventions).
 
 **Section A: Issue tracker.**
 
@@ -62,12 +64,21 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
 
+**Section D: Branch and commit conventions.** When exploration shows the repo already enforces both conventions (a commit message check and a branch name check), skip the question and only write `docs/agents/conventions.md` describing what is there. Otherwise ask exactly one question:
+
+> Do you want to enforce Conventional Branch and Conventional Commits in this repo? (recommended: **yes**)
+
+> Explainer: Branch names follow `<type>/<description>` (`feature/add-login-page`), commit messages and PR titles follow `<type>[(scope)][!]: <description>` (`feat: add login page`), and the default branch only changes through squash-merged PRs. Git hooks check this locally; with a GitHub remote, CI checks on each PR and GitHub rulesets enforce it on the server.
+
+State in the question what a yes adds: two POSIX shell scripts and three git hooks, with no dependency beyond `sh`, `git` and `awk`, and, with a GitHub remote, a CI workflow plus repo settings that lock the default branch for everyone, admins included, applied only after a second OK. On **no**, skip every later step that mentions Section D.
+
 ### 3. Confirm and edit
 
 Show the user a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
+- When Section D got a yes: the contents of `docs/agents/conventions.md`, and the list of files the conventions add or change (from [conventions-install.md](./conventions-install.md))
 
 Let them edit before writing.
 
@@ -99,9 +110,15 @@ The block:
 ### Domain docs
 
 [one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
+
+### Branches and commits
+
+[one-line summary: Conventional Branch names, Conventional Commits messages and PR titles, default branch only through squash-merged PRs]. See `docs/agents/conventions.md`.
 ```
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
+
+Include the `### Branches and commits` sub-block, and write `docs/agents/conventions.md`, only when Section D got a yes or found the conventions already enforced.
 
 When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
 
@@ -112,9 +129,12 @@ Then write the docs files using the seed templates in this skill folder as a sta
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
 - [domain.md](./domain.md): domain doc consumer rules + layout
+- [conventions.md](./conventions.md): branch, commit and PR rules (only when Section D got a yes or found the conventions already enforced)
 
 For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
 
+When Section D got a yes, install the conventions by following [conventions-install.md](./conventions-install.md) to the end: it ends on the hooks verified and the GitHub settings either applied with the user's OK or handed to them as a command.
+
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user the setup is complete and which engineering skills will now read from these files. When Section D got a yes, repeat the hand-off from [conventions-install.md](./conventions-install.md): the setup changes go on a branch and through a PR, and, on GitHub, the settings command if it hasn't run. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.

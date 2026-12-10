@@ -1,0 +1,7 @@
+#!/bin/sh
+# Checks the commit message against Conventional Commits 1.0.0.
+# Enable once per clone: git config core.hooksPath .githooks
+
+repo=$(git rev-parse --show-toplevel) || exit 1
+
+exec "$repo/scripts/check-commit-message.sh" "$1"
