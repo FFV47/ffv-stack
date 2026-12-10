@@ -1,0 +1,35 @@
+#!/bin/sh
+# Rejects a push that updates the default branch, or that creates or updates a
+# branch outside Conventional Branch. Git passes one line per ref on stdin:
+#   <local ref> <local sha> <remote ref> <remote sha>
+# Enable once per clone: git config core.hooksPath .githooks
+
+# The repo's default branch, written by setup-ffv-stack.
+default_branch=main
+
+repo=$(git rev-parse --show-toplevel) || exit 1
+zero=0000000000000000000000000000000000000000
+status=0
+
+while read -r _local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/*) branch=${remote_ref#refs/heads/} ;;
+    *) continue ;; # tags and other refs
+  esac
+
+  # Deleting a remote branch: nothing to check.
+  [ "$local_sha" = "$zero" ] && continue
+
+  if [ "$branch" = "$default_branch" ]; then
+    # Exception: the first push creates the default branch on the remote.
+    if [ "$remote_sha" != "$zero" ]; then
+      echo "Pushing to $default_branch is not allowed. $default_branch only changes through pull requests." >&2
+      status=1
+    fi
+    continue
+  fi
+
+  "$repo/scripts/check-branch-name.sh" "$branch" || status=1
+done
+
+exit $status

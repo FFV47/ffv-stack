@@ -1,0 +1,23 @@
+#!/bin/sh
+# Blocks commits on the default branch and on branches outside Conventional Branch.
+# Enable once per clone: git config core.hooksPath .githooks
+
+# The repo's default branch, written by setup-ffv-stack.
+default_branch=main
+
+repo=$(git rev-parse --show-toplevel) || exit 1
+
+# Detached HEAD (rebase, bisect): no branch to check.
+branch=$(git symbolic-ref --quiet --short HEAD) || exit 0
+
+if [ "$branch" = "$default_branch" ]; then
+  # Exception: the root commit of a new repo has nowhere to open a PR from.
+  if git rev-parse --quiet --verify HEAD >/dev/null; then
+    echo "Committing directly to $default_branch is not allowed. $default_branch only changes through pull requests." >&2
+    echo "Create a branch first, for example: git switch -c feature/<description>" >&2
+    exit 1
+  fi
+  exit 0
+fi
+
+exec "$repo/scripts/check-branch-name.sh" "$branch"
