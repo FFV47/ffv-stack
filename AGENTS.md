@@ -26,7 +26,7 @@ Arquivos de apoio de uma skill (referências, scripts, templates) ficam dentro d
 
 **Branches** seguem a [Conventional Branch 1.1.0](https://conventionalbranch.org/): `<tipo>/<descrição>`, em minúsculas, com hífens entre as palavras. Tipos: `feature/` (ou `feat/`), `bugfix/` (ou `fix/`), `hotfix/`, `release/`, `chore/`. Exemplos: `feature/add-skill-x`, `fix/broken-link`, `release/v1.2.0`. Quando você cria uma branch por conta própria, e não por indicação de uma pessoa, use o nome do agente como tipo: `claude/`, `codex/`, `copilot/`, `cursor/` ou o neutro `ai/`.
 
-**Commits** seguem [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), validados pelo `commitlint` com `@commitlint/config-conventional`: `<tipo>[(escopo)][!]: <descrição>`. Tipos aceitos: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. Mudança incompatível: `!` antes dos dois-pontos ou rodapé `BREAKING CHANGE: <descrição>`.
+**Commits** seguem [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/), com as regras do `@commitlint/config-conventional`: `<tipo>[(escopo)][!]: <descrição>`. Tipos aceitos: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. A descrição começa com letra minúscula e não termina em ponto. Mudança incompatível: `!` antes dos dois-pontos ou rodapé `BREAKING CHANGE: <descrição>`.
 
 **Título do PR** segue o mesmo formato de commit, porque o squash merge o usa como mensagem do commit em `main`.
 
@@ -40,4 +40,4 @@ Onde cada regra é aplicada:
 
 O GitHub não recusa push de branch com nome fora do padrão: a regra de ruleset para isso (`branch_name_pattern`) só existe no GitHub Enterprise Cloud. Uma branch assim pode chegar ao remoto, mas o PR dela não entra em `main`, porque o check "Branch name" é obrigatório.
 
-A expressão de nome de branch vive só em `scripts/check-branch-name.sh`.
+A expressão de nome de branch vive só em `scripts/check-branch-name.sh`, e as regras de mensagem de commit só em `scripts/check-commit-message.sh`. Os dois usam só `sh` e `awk`, sem dependência de Node.
